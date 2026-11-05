@@ -8,9 +8,10 @@ interface ProductLauncherGridProps {
     name: string;
     description?: string;
   }>;
+  isExpired?: boolean;
 }
 
-const ProductLauncherGrid: React.FC<ProductLauncherGridProps> = ({ products }) => {
+const ProductLauncherGrid: React.FC<ProductLauncherGridProps> = ({ products, isExpired = false }) => {
   const navigate = useNavigate();
 
   if (!products || products.length === 0) {
@@ -30,6 +31,7 @@ const ProductLauncherGrid: React.FC<ProductLauncherGridProps> = ({ products }) =
           <ProductLauncherCard
             key={product.code}
             product={product}
+            isExpired={isExpired}
             onLaunch={(code) => {
               // Force ProductRedirector to remount by changing the route path first.
               // If we are already at `/app/:tenantId/:productCode`, a second

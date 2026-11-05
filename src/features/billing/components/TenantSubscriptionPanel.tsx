@@ -73,8 +73,18 @@ const TenantSubscriptionPanel: React.FC<Props> = ({ subscription, isLoading, err
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Trial badge */}
-      {subscription?.status === "trial" && subscription?.trialEndsAt && (
+      {/* Trial / Expired status badge */}
+      {(subscription?.status === "expired" || (subscription?.status === "trial" && subscription?.trialEndsAt && calculateRemainingDays(subscription.trialEndsAt) <= 0)) ? (
+        <div className="flex items-center gap-2 self-start bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-full">
+          <span className="relative flex h-3 w-3">
+            <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+          </span>
+          <span className="text-sm font-semibold">Trial Expired</span>
+          <span className="text-xs font-medium ml-1 px-2 py-0.5 bg-red-100 text-red-700 rounded-md">
+            Upgrade Required
+          </span>
+        </div>
+      ) : (subscription?.status === "trial" && subscription?.trialEndsAt && (
         <div className="flex items-center gap-2 self-start bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-2 rounded-full">
           <span className="relative flex h-3 w-3">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
@@ -85,7 +95,7 @@ const TenantSubscriptionPanel: React.FC<Props> = ({ subscription, isLoading, err
             {calculateRemainingDays(subscription.trialEndsAt)} days left
           </span>
         </div>
-      )}
+      ))}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* ── No subscription state ── */}

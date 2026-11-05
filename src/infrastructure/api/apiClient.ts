@@ -53,6 +53,11 @@ apiClient.interceptors.request.use((config) => {
     }
   }
 
+  // Fallback: If not set from Redux, check if tenantId was passed in params
+  if (!config.headers["x-tenant-id"] && config.params?.tenantId) {
+    config.headers["x-tenant-id"] = config.params.tenantId;
+  }
+
   return config;
 });
 

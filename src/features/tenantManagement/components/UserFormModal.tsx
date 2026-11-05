@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { useSelector } from "react-redux";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,7 +9,7 @@ import Input from "@/shared/components/UI/Input/Input";
 import Select from "@/shared/components/UI/Select/Select";
 import Button from "@/shared/components/UI/Button/Button";
 import { createUserSchema, updateUserSchema, type CreateUserFormData, type UpdateUserFormData } from "../schema/users.schema";
-import { useLazyGetBusinessRolesQuery } from "@/features/businessRoles/api/businessRoleApi";
+import { useGetBusinessRolesQuery } from "@/features/businessRoles/api/businessRoleApi";
 import { useGetFoodErpRolesQuery } from "../api/tenantApi";
 import type { TenantUserUI } from "../api/tenant.types";
 
@@ -18,6 +19,7 @@ interface UserFormModalProps {
   onSubmit: (data: CreateUserFormData | UpdateUserFormData) => Promise<void>;
   isLoading: boolean;
   user?: TenantUserUI;
+  tenantId?: string;
 }
 
 const UserFormModal = ({
@@ -26,19 +28,20 @@ const UserFormModal = ({
   onSubmit,
   isLoading,
   user,
+  tenantId,
 }: UserFormModalProps) => {
   const isEdit = !!user;
   const schema = isEdit ? updateUserSchema : createUserSchema;
 
+  const routeParams = useParams<{ tenantId?: string }>();
   const activeContext = useSelector((state: RootState) => state.auth.activeContext);
+  const effectiveTenantId = tenantId || routeParams.tenantId || activeContext?.tenantId;
   const availableProducts = activeContext?.products || [];
 
-  // 🔥 Fetch business roles lazily only on dropdown interaction
-  const [triggerFetch, { data: rolesRes, isLoading: rolesLoading }] = useLazyGetBusinessRolesQuery();
-
-  const handleRoleFocus = () => {
-    triggerFetch();
-  };
+  // Declarative business roles fetching via RTK Query with tenant context
+  const { data: rolesRes, isLoading: rolesLoading } = useGetBusinessRolesQuery(effectiveTenantId, {
+    skip: !isOpen || !effectiveTenantId,
+  });
 
   const {
     register,
@@ -50,12 +53,13 @@ const UserFormModal = ({
     resolver: zodResolver(schema),
     defaultValues: {
       email: user?.email || "",
-      role: user?.role || "", // This should eventually be the ID
+      role: user?.role || "",
       password: "",
       productIds: user?.productIds || [],
     },
   });
 
+  const watchRole = watch("role");
   const watchProductIds = watch("productIds");
 
   const [appRoleSelections, setAppRoleSelections] = useState<Record<string, string>>({});
@@ -113,28 +117,34 @@ const UserFormModal = ({
           helperText={errors.email?.message}
         />
 
-        {/* Role Select - Now Dynamic */}
+        {/* Role Select - Scoped to Selected Tenant */}
         <Select
           label="Role"
-          placeholder={rolesLoading ? "Loading roles..." : "Select a role"}
+          placeholder={
+            rolesLoading
+              ? "Loading roles..."
+              : roleOptions.length === 0
+              ? "No roles available"
+              : "Select a role"
+          }
           options={roleOptions}
           {...register("role")}
-          onFocus={handleRoleFocus}
+          value={watchRole}
           error={!!errors.role}
           helperText={errors.role?.message}
           disabled={rolesLoading}
         />
 
-        {/* Password (Only for Edit Mode now, if changing password manually) */}
+        {/* Password (Only for Edit Mode, if changing password manually) */}
         {isEdit && (
           <Input
             type="password"
             label="Password (Leave empty to keep current)"
             placeholder="Enter password"
             showPasswordToggle
-            {...register("password")}
-            error={!!errors.password}
-            helperText={errors.password?.message}
+            {...register("password" as any)}
+            error={!!(errors as any).password}
+            helperText={(errors as any).password?.message}
           />
         )}
 

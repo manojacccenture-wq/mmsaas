@@ -6,8 +6,11 @@ export const businessRoleApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
 
     // ─── Business Roles ───────────────────────────────────────────────────────
-    getBusinessRoles: builder.query<{ success: boolean; data: BusinessRole[] }, void>({
-      query: () => get("/v1/api/business-roles")(),
+    getBusinessRoles: builder.query<{ success: boolean; data: BusinessRole[] }, string | { tenantId?: string } | void>({
+      query: (arg) => {
+        const tenantId = typeof arg === "string" ? arg : arg?.tenantId;
+        return get("/v1/api/business-roles")(tenantId ? { tenantId } : undefined);
+      },
       providesTags: ["BusinessRole" as any],
     }),
 

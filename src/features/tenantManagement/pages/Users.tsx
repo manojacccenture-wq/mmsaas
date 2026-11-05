@@ -132,6 +132,7 @@ const Users = () => {
           onSubmit={handleFormSubmit}
           isLoading={isCreating || isUpdating}
           user={selectedUser || undefined}
+          tenantId={tenantId}
         />
       )}
 

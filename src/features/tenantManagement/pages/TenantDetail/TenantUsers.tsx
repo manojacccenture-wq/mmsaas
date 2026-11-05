@@ -53,7 +53,7 @@ const TenantUsers = () => {
       label: "Email",
     },
     {
-      key: "role",
+      key: "roleName",
       label: "Role",
       render: (value) => (
         <span className="px-2 py-1 rounded bg-[var(--color-blue-100)] text-primary text-sm">
@@ -102,13 +102,16 @@ const TenantUsers = () => {
       />
 
       {/* User Form Modal */}
-      <UserFormModal
-        isOpen={isFormModalOpen}
-        onClose={() => setIsFormModalOpen(false)}
-        onSubmit={handleFormSubmit}
-        isLoading={isCreating || isUpdating}
-        user={selectedUser || undefined}
-      />
+      {isFormModalOpen && (
+        <UserFormModal
+          isOpen={isFormModalOpen}
+          onClose={() => setIsFormModalOpen(false)}
+          onSubmit={handleFormSubmit}
+          isLoading={isCreating || isUpdating}
+          user={selectedUser || undefined}
+          tenantId={tenantId}
+        />
+      )}
 
       {/* Delete Confirmation Modal */}
       <Modal

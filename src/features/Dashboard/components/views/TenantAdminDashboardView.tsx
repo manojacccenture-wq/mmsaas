@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAppSelector } from "@/app/store/hook";
 import { useGetTenantSubscriptionQuery } from "@/features/billing/api/billingApi";
@@ -28,9 +28,11 @@ const TenantAdminDashboardView: React.FC = () => {
   const currentPlan = subscription?.planId ?? null;
 
   const isTrial = subscription?.status === "trial";
+  const isExpired = subscription?.status === "expired";
   const trialDaysLeft = subscription?.trialEndsAt
     ? calculateRemainingDays(subscription.trialEndsAt)
     : 0;
+  const isSubscriptionExpired = isExpired || (isTrial && trialDaysLeft <= 0);
 
   const currentUsers = subscription?.usageSnapshot?.currentUsers ?? 0;
   const currentProducts = subscription?.usageSnapshot?.currentProducts ?? 0;
@@ -53,14 +55,14 @@ const TenantAdminDashboardView: React.FC = () => {
         </p>
       </div>
 
-      {/* ── Trial Warning Banner ──────────────────────────────────────── */}
-      {isTrial && (
+      {/* ── Trial / Expired Warning Banner ────────────────────────────── */}
+      {(isTrial || isExpired) && (
         <AlertBanner
-          variant={trialDaysLeft <= 3 ? "error" : "warning"}
+          variant={isSubscriptionExpired ? "error" : trialDaysLeft <= 3 ? "error" : "warning"}
           message={
-            trialDaysLeft > 0
-              ? `Your trial is active — ${trialDaysLeft} day${trialDaysLeft !== 1 ? "s" : ""} remaining. Upgrade to keep full access.`
-              : "Your trial has expired. Please upgrade your plan to continue."
+            isSubscriptionExpired
+              ? "Your trial has expired. Please upgrade your plan to continue."
+              : `Your trial is active — ${trialDaysLeft} day${trialDaysLeft !== 1 ? "s" : ""} remaining. Upgrade to keep full access.`
           }
           action={{ label: "View Billing", onClick: () => navigate(`/app/${tenantId}/billing`) }}
         />
@@ -104,8 +106,8 @@ const TenantAdminDashboardView: React.FC = () => {
         />
         <StatCard
           label={isTrial ? "Trial Days Left" : "Plan Status"}
-          value={isLoading ? "—" : (isTrial ? `${trialDaysLeft}d` : (subscription?.status ?? "—"))}
-          accent={isTrial && trialDaysLeft <= 3 ? "red" : isTrial ? "amber" : "green"}
+          value={isLoading ? "—" : (isSubscriptionExpired ? "Expired" : isTrial ? `${trialDaysLeft}d` : (subscription?.status ?? "—"))}
+          accent={isSubscriptionExpired ? "red" : isTrial && trialDaysLeft <= 3 ? "red" : isTrial ? "amber" : "green"}
           isLoading={isLoading}
           onClick={() => navigate(`/app/${tenantId}/billing`)}
           icon={
@@ -130,7 +132,7 @@ const TenantAdminDashboardView: React.FC = () => {
       <QuickActionsCard actions={quickActions} />
 
       {/* ── Product Launcher ────────────────────────────────────────────── */}
-      <ProductLauncherGrid products={availableProducts} />
+      <ProductLauncherGrid products={availableProducts} isExpired={isSubscriptionExpired} />
     </div>
   );
 };
