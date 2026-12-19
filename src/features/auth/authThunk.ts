@@ -75,7 +75,9 @@ export const verifyMfaAsync = createAsyncThunk<
       return response.data;
     } catch (error: any) {
       return rejectWithValue(
-        error.response?.data?.message || "OTP verification failed"
+        error.response?.data?.message ||
+        error.response?.data?.msg ||
+        "OTP verification failed"
       );
     }
   }

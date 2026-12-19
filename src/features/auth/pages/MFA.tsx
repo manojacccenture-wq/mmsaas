@@ -129,7 +129,7 @@ const MFA: React.FC = () => {
       
       const activeTenantId = sessionPayload.activeContext?.tenantId;
       
-      const firstTenantId = sessionPayload.tenants?.[0]?.tenantId;
+      const firstTenantId = sessionPayload.workspaces?.[0]?.tenantId;
       
 
       if (activeTenantId) {

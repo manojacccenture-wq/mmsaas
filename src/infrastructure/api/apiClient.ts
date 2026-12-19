@@ -87,10 +87,13 @@ apiClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // 🔥 SKIP auth bootstrap routes
+    // 🔥 SKIP auth bootstrap / credential routes (avoid refresh loop on failed login)
+    const requestUrl = originalRequest?.url || "";
     const isAuthRoute =
-      originalRequest.url.includes("/auth/me") ||
-      originalRequest.url.includes("/auth/refresh");
+      requestUrl.includes("/auth/me") ||
+      requestUrl.includes("/auth/refresh") ||
+      requestUrl.includes("/auth/login") ||
+      requestUrl.includes("/auth/verify-login-mfa");
 
     if (isAuthRoute) {
       return Promise.reject(error);

@@ -169,7 +169,10 @@ const authSlice = createSlice({
       })
       .addCase(verifyMfaAsync.rejected, (state, action: any) => {
         state.status = 'failed';
-        state.error = action.payload?.message || "MFA verification failed";
+        state.error =
+          typeof action.payload === "string"
+            ? action.payload
+            : action.payload?.message || "MFA verification failed";
       });
 
     // Logout
@@ -251,7 +254,7 @@ const authSlice = createSlice({
         state.workspaces = action.payload.workspaces || [];
         state.activeContext = action.payload.activeContext || null;
         state.activeTenantId = action.payload.activeContext?.tenantId || null;
-        state.activeProductId = action.payload.activeContext?.products[0]?.code || null;
+        state.activeProductId = action.payload.activeContext?.products?.[0]?.code || null;
         state.permissions = action.payload.activeContext?.permissions || [];
         state.mfaEnabled = action.payload.mfaEnabled || false;
         state.backupCodeCount = action.payload.backupCodeCount || 0;
