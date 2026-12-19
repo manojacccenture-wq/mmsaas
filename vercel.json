@@ -1,7 +1,12 @@
-{"rewrites":[
+{
+  "rewrites": [
     {
-        "source": "/(.*)",
-        "destination":"/"
+      "source": "/v1/:path*",
+      "destination": "https://backend-v1-three-henna.vercel.app/v1/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/"
     }
-]
+  ]
 }

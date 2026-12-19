@@ -8,7 +8,7 @@ type FailedRequest = {
 };
 
 
-const baseURL = import.meta.env.VITE_API_URL ?? "";
+const baseURL = import.meta.env.VITE_API_URL || "/";
 
 export const USE_MOCK_API =
   import.meta.env.VITE_USE_MOCK_API === "true";
