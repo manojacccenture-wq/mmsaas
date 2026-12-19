@@ -213,12 +213,17 @@ export interface ModuleRegistry {
  * Permission error type
  */
 export class PermissionError extends Error {
+  capability: Capability;
+  userCapabilities: Capability[];
+
   constructor(
-    public capability: Capability,
-    public userCapabilities: Capability[]
+    capability: Capability,
+    userCapabilities: Capability[]
   ) {
     super(`User lacks required capability: ${capability}`);
     this.name = "PermissionError";
+    this.capability = capability;
+    this.userCapabilities = userCapabilities;
   }
 }
 
@@ -226,9 +231,12 @@ export class PermissionError extends Error {
  * Module not found error type
  */
 export class ModuleNotFoundError extends Error {
-  constructor(public moduleId: string) {
+  moduleId: string;
+
+  constructor(moduleId: string) {
     super(`Module not found: ${moduleId}`);
     this.name = "ModuleNotFoundError";
+    this.moduleId = moduleId;
   }
 }
 

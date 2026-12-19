@@ -12,8 +12,8 @@ export {
   getModuleById,
   getAccessibleRoutes,
   getAccessibleSidebarItems,
-  type ModuleConfig,
-  type RouteConfig,
+  type ModuleConfig as RegistryModuleConfig,
+  type RouteConfig as RegistryRouteConfig,
   type SidebarConfig,
 } from "@/app/config/capabilityRegistry";
 
@@ -26,7 +26,6 @@ export {
   POLICY_PERMISSIONS,
   BUSINESS_ROLE_PERMISSIONS,
   BILLING_PERMISSIONS,
-  INVENTORY_PERMISSIONS,
   DASHBOARD_PERMISSIONS,
   ALL_PERMISSIONS,
   EXAMPLE_PERMISSION_SETS,
@@ -56,10 +55,6 @@ export {
   useCanShow,
   useCanPerform,
 } from "@/shared/components/PermissionGuard/PermissionGuard";
-
-export { default as CapabilitySidebar } from "@/app/Layout/Dashboard/components/CapabilitySidebar";
-
-export { default as DynamicTenantRouter } from "@/app/routes/DynamicTenantRouter";
 
 // ============================================================================
 // UTILITIES

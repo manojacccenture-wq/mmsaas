@@ -18,7 +18,7 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
   const location = useLocation();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const { activeContext } = useAppSelector((state) => state.auth);
-  const { hasCapability, hasAnyCapability } = useCapabilities();
+  const { hasAnyCapability } = useCapabilities();
 
   const roleConfig = getRoleConfig(activeContext);
 

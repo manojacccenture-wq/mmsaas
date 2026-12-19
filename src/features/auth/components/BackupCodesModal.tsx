@@ -59,7 +59,7 @@ const BackupCodesModal: React.FC<BackupCodesModalProps> = ({
         </div>
         
         <div className="flex justify-center mt-2">
-            <Button variant="ghost" onClick={onClose}>
+            <Button variant="primary" onClick={onClose}>
                 I have saved them
             </Button>
         </div>

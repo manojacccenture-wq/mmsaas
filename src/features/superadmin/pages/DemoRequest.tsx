@@ -65,7 +65,7 @@ const DemoRequest: React.FC = () => {
 
   const handleApprove = async (id: string) => {
     try {
-      const result = await approveRequest(id).unwrap();
+      await approveRequest(id).unwrap();
       dispatch(showToast({ message: "Demo request approved and tenant created successfully", type: "success" }));
       setConfirmModal({ isOpen: false, type: null, request: null });
       

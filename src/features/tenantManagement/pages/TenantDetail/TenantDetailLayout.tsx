@@ -2,7 +2,6 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 
 const TenantDetailLayout = () => {
   const location = useLocation();
-  const basePath = location.pathname.split('/').slice(0, -1).join('/') || location.pathname;
 
   const tabs = [
     { label: "Overview", path: "" },

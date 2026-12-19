@@ -134,8 +134,7 @@ const authService = {
   },
 
   submitDemoRequest: (data: {
-    firstName: string;
-    lastName: string;
+    fullName: string;
     workEmail: string;
     companyName: string;
     phoneNumber?: string;
