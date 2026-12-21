@@ -5,6 +5,25 @@ import AlertBanner from "@/features/Dashboard/components/widgets/AlertBanner";
 import Card from "@/shared/components/UI/Card/Card";
 import authService from "@/features/auth/api/authApi";
 
+const buildSsoLaunchUrl = (destinationUrl: string, token: string, returnUrl: string): string => {
+  const launchUrl = new URL(destinationUrl);
+  let basePath = launchUrl.pathname.replace(/\/+$/, "");
+
+  if (!basePath.endsWith("/sso")) {
+    // If the configured product URL is a deep route (e.g. /fooderp-qa/dashboard/menu),
+    // preserve the app base path (/fooderp-qa) instead of overwriting pathname with root "/sso".
+    const dashboardIdx = basePath.indexOf("/dashboard");
+    if (dashboardIdx !== -1) {
+      basePath = basePath.slice(0, dashboardIdx);
+    }
+    launchUrl.pathname = `${basePath}/sso`;
+  }
+
+  launchUrl.searchParams.set("code", token);
+  launchUrl.searchParams.set("returnUrl", returnUrl);
+  return launchUrl.toString();
+};
+
 const ProductRedirector: React.FC = () => {
   const navigate = useNavigate();
   const { tenantId, productCode } = useParams();
@@ -52,12 +71,8 @@ const ProductRedirector: React.FC = () => {
       try {
         const response = await authService.generateLaunchToken(returnUrl);
         if (response.data && response.data.token) {
-          const launchUrl = new URL(url);
-          launchUrl.pathname = "/sso";
-          launchUrl.searchParams.set("code", response.data.token);
-          launchUrl.searchParams.set("returnUrl", returnUrl);
-          
-          window.location.replace(launchUrl.toString());
+          const finalLaunchUrl = buildSsoLaunchUrl(url, response.data.token, returnUrl);
+          window.location.replace(finalLaunchUrl);
         } else {
           setError("Received an invalid launch response from the server.");
         }
