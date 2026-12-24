@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import ProductLauncherCard from "./ProductLauncherCard";
 
 interface ProductLauncherGridProps {
@@ -14,6 +14,7 @@ interface ProductLauncherGridProps {
 
 const ProductLauncherGrid: React.FC<ProductLauncherGridProps> = ({ products, isExpired = false }) => {
   const navigate = useNavigate();
+  const { tenantId } = useParams<{ tenantId: string }>();
 
   if (!products || products.length === 0) {
     return (
@@ -34,14 +35,8 @@ const ProductLauncherGrid: React.FC<ProductLauncherGridProps> = ({ products, isE
             product={product}
             isExpired={isExpired}
             onLaunch={(code) => {
-              // Force ProductRedirector to remount by changing the route path first.
-              // If we are already at `/app/:tenantId/:productCode`, a second
-              // navigate(code) produces the same path and React Router reuses the
-              // existing component instance, so its useEffect never re-fires.
-              // Navigating to dashboard first clears the route, then the product
-              // code push mounts a fresh ProductRedirector whose useEffect runs.
-              navigate('/dashboard');
-              setTimeout(() => navigate(code), 0);
+              if (!tenantId) return;
+              navigate(`/app/${encodeURIComponent(tenantId)}/${encodeURIComponent(code)}`);
             }}
           />
         ))}

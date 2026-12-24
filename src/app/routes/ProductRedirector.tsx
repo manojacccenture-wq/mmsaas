@@ -40,6 +40,7 @@ const ProductRedirector: React.FC = () => {
 
   const [error, setError] = useState<string | null>(null);
   const [isSubscriptionExpired, setIsSubscriptionExpired] = useState(false);
+  const [blockedLaunch, setBlockedLaunch] = useState<{ url: string; name: string } | null>(null);
 
   useEffect(() => {
     if (loading || !sessionRestored) {
@@ -97,8 +98,12 @@ const ProductRedirector: React.FC = () => {
         }
 
         if (effectiveLaunchType === "new_tab") {
-          window.open(targetUrl, "_blank", "noopener,noreferrer");
-          navigate(`/app/${tenantId}/dashboard`, { replace: true });
+          const popup = window.open(targetUrl, "_blank", "noopener,noreferrer");
+          if (popup) {
+            navigate(`/app/${tenantId}/dashboard`, { replace: true });
+          } else {
+            setBlockedLaunch({ url: targetUrl, name: product.name });
+          }
           return;
         }
 
@@ -145,6 +150,41 @@ const ProductRedirector: React.FC = () => {
                 </button>
               </div>
             )}
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  if (blockedLaunch) {
+    return (
+      <div className="flex justify-center mt-12">
+        <div className="max-w-xl w-full">
+          <Card padding="p-6">
+            <h2 className="text-xl font-bold text-slate-800 mb-3">
+              Ready to Launch {blockedLaunch.name}
+            </h2>
+            <p className="text-sm text-slate-600 mb-5">
+              Your browser blocked the new tab from opening automatically. Click the button below to open{" "}
+              <span className="font-semibold text-slate-800">{blockedLaunch.name}</span>.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={blockedLaunch.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-lg shadow-sm transition-colors"
+              >
+                Open {blockedLaunch.name}
+              </a>
+              <button
+                type="button"
+                onClick={() => navigate(`/app/${tenantId}/dashboard`, { replace: true })}
+                className="px-5 py-2.5 border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-sm rounded-lg transition-colors"
+              >
+                Back to Dashboard
+              </button>
+            </div>
           </Card>
         </div>
       </div>
