@@ -56,12 +56,14 @@ const CreateTenant = () => {
         <div>
           <Input
             label="Tenant Name"
-            placeholder="e.g. Demo-RestaurantABC"
+            placeholder="e.g. Acme Foods Pvt Ltd"
             {...register("name")}
             error={!!errors.name}
             helperText={errors.name?.message}
           />
-          <p className="text-xs text-gray-400 mt-1">Tip: Prefix demo tenants with "Demo-" for easy identification</p>
+          <p className="text-xs text-gray-400 mt-1">
+            Manually created tenants are tracked as Manual with no automatic trial expiry.
+          </p>
         </div>
 
         {/* Data Mode */}

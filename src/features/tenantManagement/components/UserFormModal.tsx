@@ -11,6 +11,7 @@ import Button from "@/shared/components/UI/Button/Button";
 import { createUserSchema, updateUserSchema, type CreateUserFormData, type UpdateUserFormData } from "../schema/users.schema";
 import { useGetBusinessRolesQuery } from "@/features/businessRoles/api/businessRoleApi";
 import ProductAssignmentRow from "./ProductAssignmentRow";
+import { useGetTenantProductsQuery } from "../api/tenantApi";
 import type { TenantUserUI } from "../api/tenant.types";
 import type { ProductConfig } from "@/features/superadmin/types/product.types";
 
@@ -37,7 +38,14 @@ const UserFormModal = ({
   const routeParams = useParams<{ tenantId?: string }>();
   const activeContext = useSelector((state: RootState) => state.auth.activeContext);
   const effectiveTenantId = tenantId || routeParams.tenantId || activeContext?.tenantId || undefined;
-  const availableProducts = activeContext?.products || [];
+
+  // Fetch the TARGET tenant's enabled products (never use Super Admin's own context products)
+  const { data: tenantProductsRes, isLoading: tenantProductsLoading } = useGetTenantProductsQuery(
+    { tenantId: effectiveTenantId!, onlyEnabled: true },
+    { skip: !isOpen || !effectiveTenantId }
+  );
+  const availableProducts: ProductConfig[] =
+    tenantProductsRes?.data?.products ?? (activeContext?.tenantId === effectiveTenantId ? activeContext?.products || [] : []);
 
   // Declarative business roles fetching via RTK Query with tenant context
   const { data: rolesRes, isLoading: rolesLoading } = useGetBusinessRolesQuery(effectiveTenantId, {
@@ -150,7 +158,10 @@ const UserFormModal = ({
         )}
 
         {/* Assign Applications */}
-        {availableProducts.length > 0 && (
+        {tenantProductsLoading && (
+          <p className="text-xs text-gray-500">Loading workspace products...</p>
+        )}
+        {!tenantProductsLoading && availableProducts.length > 0 && (
           <div className="flex flex-col gap-2">
             <label className="text-sm font-medium text-gray-700">Assign Applications (Optional)</label>
             <div className="flex flex-col gap-2 p-3 border border-gray-200 rounded-md bg-gray-50">

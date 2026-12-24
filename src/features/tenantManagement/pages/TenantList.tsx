@@ -42,18 +42,28 @@ const TenantList = () => {
     }
   };
 
+  const sourceBadgeMap: Record<string, { label: string; className: string }> = {
+    DEMO_TRIAL: { label: "Demo Trial", className: "bg-amber-100 text-amber-800" },
+    MANUAL: { label: "Manual", className: "bg-indigo-100 text-indigo-800" },
+    PAID: { label: "Paid", className: "bg-emerald-100 text-emerald-800" },
+  };
+
   const columns: Column<any>[] = [
     {
       key: "name",
       label: "Name",
       render: (_, row) => {
-        const isDemo = row.name?.toLowerCase().includes("demo");
+        const badge = row.subscriptionSource
+          ? sourceBadgeMap[row.subscriptionSource]
+          : null;
         return (
           <div className="flex items-center gap-2">
             <span>{row.name}</span>
-            {isDemo && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
-                Demo
+            {badge && (
+              <span
+                className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${badge.className}`}
+              >
+                {badge.label}
               </span>
             )}
           </div>

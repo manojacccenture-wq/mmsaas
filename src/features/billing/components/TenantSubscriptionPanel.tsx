@@ -13,7 +13,10 @@ interface Plan {
 interface Subscription {
   status: string;
   startDate: string;
-  trialEndsAt?: string;
+  endDate?: string | null;
+  trialEndsAt?: string | null;
+  subscriptionSource?: "MANUAL" | "DEMO_TRIAL" | "PAID" | null;
+  sourceId?: string | null;
   usageSnapshot?: {
     currentUsers: number;
     currentProducts: number;
@@ -32,6 +35,12 @@ const calculateRemainingDays = (endDate: string): number => {
     (new Date(endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
   );
   return remaining > 0 ? remaining : 0;
+};
+
+const sourceBadgeStyles: Record<string, { label: string; className: string }> = {
+  MANUAL: { label: "Manual", className: "bg-indigo-100 text-indigo-800" },
+  DEMO_TRIAL: { label: "Demo Trial", className: "bg-amber-100 text-amber-800" },
+  PAID: { label: "Paid", className: "bg-emerald-100 text-emerald-800" },
 };
 
 const statusColors: Record<string, string> = {
@@ -73,18 +82,22 @@ const TenantSubscriptionPanel: React.FC<Props> = ({ subscription, isLoading, err
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Trial / Expired status badge */}
+      {/* Trial / Expired / Manual status badge */}
       {(subscription?.status === "expired" || (subscription?.status === "trial" && subscription?.trialEndsAt && calculateRemainingDays(subscription.trialEndsAt) <= 0)) ? (
         <div className="flex items-center gap-2 self-start bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-full">
           <span className="relative flex h-3 w-3">
             <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
           </span>
-          <span className="text-sm font-semibold">Trial Expired</span>
+          <span className="text-sm font-semibold">
+            {subscription?.subscriptionSource === "DEMO_TRIAL" || subscription?.trialEndsAt
+              ? "Trial Expired"
+              : "Subscription Expired"}
+          </span>
           <span className="text-xs font-medium ml-1 px-2 py-0.5 bg-red-100 text-red-700 rounded-md">
             Upgrade Required
           </span>
         </div>
-      ) : (subscription?.status === "trial" && subscription?.trialEndsAt && (
+      ) : subscription?.status === "trial" && subscription?.trialEndsAt ? (
         <div className="flex items-center gap-2 self-start bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-2 rounded-full">
           <span className="relative flex h-3 w-3">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span>
@@ -95,7 +108,15 @@ const TenantSubscriptionPanel: React.FC<Props> = ({ subscription, isLoading, err
             {calculateRemainingDays(subscription.trialEndsAt)} days left
           </span>
         </div>
-      ))}
+      ) : subscription?.subscriptionSource === "MANUAL" && subscription?.status === "active" && !subscription?.endDate ? (
+        <div className="flex items-center gap-2 self-start bg-indigo-50 border border-indigo-200 text-indigo-700 px-4 py-2 rounded-full">
+          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-500"></span>
+          <span className="text-sm font-semibold">Manual Tenant</span>
+          <span className="text-xs font-medium ml-1 px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-md">
+            No Expiry
+          </span>
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* ── No subscription state ── */}
@@ -128,14 +149,32 @@ const TenantSubscriptionPanel: React.FC<Props> = ({ subscription, isLoading, err
                     {subscription.status}
                   </span>
                 </div>
+                {subscription.subscriptionSource && sourceBadgeStyles[subscription.subscriptionSource] && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Source</span>
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${sourceBadgeStyles[subscription.subscriptionSource].className}`}>
+                      {sourceBadgeStyles[subscription.subscriptionSource].label}
+                    </span>
+                  </div>
+                )}
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-500">Started On</span>
                   <span className="text-gray-800 font-medium">{new Date(subscription.startDate).toLocaleDateString()}</span>
                 </div>
-                {subscription.trialEndsAt && (
+                {subscription.trialEndsAt ? (
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-500">Trial Ends</span>
                     <span className="text-gray-800 font-medium">{new Date(subscription.trialEndsAt).toLocaleDateString()}</span>
+                  </div>
+                ) : subscription.endDate ? (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Expires On</span>
+                    <span className="text-gray-800 font-medium">{new Date(subscription.endDate).toLocaleDateString()}</span>
+                  </div>
+                ) : (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">Expiry</span>
+                    <span className="text-gray-800 font-medium">No Expiry</span>
                   </div>
                 )}
                 <div className="flex justify-between text-sm">

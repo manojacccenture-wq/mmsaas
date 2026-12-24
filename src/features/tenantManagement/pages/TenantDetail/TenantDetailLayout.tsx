@@ -6,6 +6,7 @@ const TenantDetailLayout = () => {
   const tabs = [
     { label: "Overview", path: "" },
     { label: "Users", path: "users" },
+    { label: "Products", path: "products" },
     { label: "Settings", path: "settings" },
   ];
 
@@ -15,8 +16,11 @@ const TenantDetailLayout = () => {
       <div className="flex gap-1 mb-6 border-b border-gray-200">
         {tabs.map((tab) => {
           const isActive = tab.path === ""
-            ? location.pathname.endsWith("/") || !location.pathname.includes("users") && !location.pathname.includes("settings")
-            : location.pathname.includes(tab.path);
+            ? location.pathname.endsWith("/") ||
+              (!location.pathname.includes("/users") &&
+                !location.pathname.includes("/products") &&
+                !location.pathname.includes("/settings"))
+            : location.pathname.includes(`/${tab.path}`);
           return (
             <Link
               key={tab.path}

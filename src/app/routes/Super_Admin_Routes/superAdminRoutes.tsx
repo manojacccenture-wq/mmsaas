@@ -7,6 +7,7 @@ import CreateTenant from "@/features/tenantManagement/pages/CreateTenant";
 import TenantDetailLayout from "@/features/tenantManagement/pages/TenantDetail/TenantDetailLayout";
 import TenantOverview from "@/features/tenantManagement/pages/TenantDetail/TenantOverview";
 import TenantUsers from "@/features/tenantManagement/pages/TenantDetail/TenantUsers";
+import TenantProducts from "@/features/tenantManagement/pages/TenantDetail/TenantProducts";
 import TenantSettings from "@/features/tenantManagement/pages/TenantDetail/TenantSettings";
 import Logout from "@/features/auth/pages/Logout";
 import DemoRequest from "@/features/superadmin/pages/DemoRequest";
@@ -43,6 +44,7 @@ const SuperAdminRoutes = () => {
           <Route path=":tenantId" element={<TenantDetailLayout />}>
             <Route index element={<TenantOverview />} />
             <Route path="users" element={<TenantUsers />} />
+            <Route path="products" element={<TenantProducts />} />
             <Route path="settings" element={<TenantSettings />} />
           </Route>
         </Route>

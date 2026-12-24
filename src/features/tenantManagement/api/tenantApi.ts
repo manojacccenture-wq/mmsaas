@@ -2,6 +2,7 @@
 
 import { baseApi } from "@/app/store/api/baseApi";
 import { get, post, put, del } from "@/app/store/api/apiHelpers"
+import type { TenantProductsOverviewResponse } from "./tenant.types";
 
 export const tenantApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -62,6 +63,77 @@ export const tenantApi = baseApi.injectEndpoints({
     getFoodErpRoles: builder.query<string[], void>({
       query: get("/v1/api/integrations/fooderp/roles"),
     }),
+    getTenantProducts: builder.query<
+      TenantProductsOverviewResponse,
+      { tenantId: string; onlyEnabled?: boolean; search?: string; status?: "all" | "assigned" | "available" | "inactive" }
+    >({
+      query: ({ tenantId, onlyEnabled, search, status }) =>
+        get(`/v1/api/tenant/${tenantId}/products`)({
+          ...(onlyEnabled !== undefined ? { onlyEnabled } : {}),
+          ...(search ? { search } : {}),
+          ...(status && status !== "all" ? { status } : {}),
+        }),
+      providesTags: (_result, _error, { tenantId }) => [
+        { type: "TenantProduct", id: tenantId },
+        "TenantProduct",
+      ],
+    }),
+    assignTenantProduct: builder.mutation<
+      {
+        success: boolean;
+        data: {
+          alreadyAssigned: boolean;
+          provisioningStatus: "success" | "skipped" | "failed";
+          provisioningMessage: string;
+        };
+      },
+      { tenantId: string; productId: string }
+    >({
+      query: ({ tenantId, productId }) =>
+        post(`/v1/api/tenant/${tenantId}/products`)({ productId }),
+      invalidatesTags: (_result, _error, { tenantId }) => [
+        { type: "TenantProduct", id: tenantId },
+        "TenantSubscription",
+        "Tenant",
+      ],
+    }),
+    removeTenantProduct: builder.mutation<
+      {
+        success: boolean;
+        data: {
+          productId: string;
+          isEnabled: boolean;
+          affectedUsersCount: number;
+          alreadyDisabled: boolean;
+        };
+      },
+      { tenantId: string; productId: string }
+    >({
+      query: ({ tenantId, productId }) =>
+        del(`/v1/api/tenant/${tenantId}/products/${productId}`)(),
+      invalidatesTags: (_result, _error, { tenantId }) => [
+        { type: "TenantProduct", id: tenantId },
+        "TenantSubscription",
+        "TenantUser",
+        "Tenant",
+      ],
+    }),
+    retryTenantProductProvision: builder.mutation<
+      {
+        success: boolean;
+        data: {
+          provisioningStatus: "success" | "skipped" | "failed";
+          provisioningMessage: string;
+        };
+      },
+      { tenantId: string; productId: string }
+    >({
+      query: ({ tenantId, productId }) =>
+        post(`/v1/api/tenant/${tenantId}/products/${productId}/retry-provision`)(),
+      invalidatesTags: (_result, _error, { tenantId }) => [
+        { type: "TenantProduct", id: tenantId },
+      ],
+    }),
   }),
 });
 
@@ -75,4 +147,8 @@ export const {
   useDeleteUserMutation,
   useResetUserTotpMutation,
   useGetFoodErpRolesQuery,
+  useGetTenantProductsQuery,
+  useAssignTenantProductMutation,
+  useRemoveTenantProductMutation,
+  useRetryTenantProductProvisionMutation,
 } = tenantApi;
