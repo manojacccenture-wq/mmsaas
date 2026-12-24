@@ -4,14 +4,23 @@ import { useAppSelector } from "@/app/store/hook";
 import AlertBanner from "@/features/Dashboard/components/widgets/AlertBanner";
 import Card from "@/shared/components/UI/Card/Card";
 import authService from "@/features/auth/api/authApi";
+import type { ProductConfig } from "@/features/superadmin/types/product.types";
+
+const isSafeHttpUrl = (rawUrl: string): boolean => {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
 
 const buildSsoLaunchUrl = (destinationUrl: string, token: string, returnUrl: string): string => {
   const launchUrl = new URL(destinationUrl);
   let basePath = launchUrl.pathname.replace(/\/+$/, "");
 
   if (!basePath.endsWith("/sso")) {
-    // If the configured product URL is a deep route (e.g. /fooderp-qa/dashboard/menu),
-    // preserve the app base path (/fooderp-qa) instead of overwriting pathname with root "/sso".
+    // Preserve virtual directory base paths (e.g. /foo/dashboard/menu -> /foo/sso).
     const dashboardIdx = basePath.indexOf("/dashboard");
     if (dashboardIdx !== -1) {
       basePath = basePath.slice(0, dashboardIdx);
@@ -28,14 +37,13 @@ const ProductRedirector: React.FC = () => {
   const navigate = useNavigate();
   const { tenantId, productCode } = useParams();
   const { activeContext, workspaces, loading, sessionRestored } = useAppSelector((state) => state.auth);
-  
+
   const [error, setError] = useState<string | null>(null);
   const [isSubscriptionExpired, setIsSubscriptionExpired] = useState(false);
 
   useEffect(() => {
-    // If Redux is currently hydrating or fetching session, wait.
     if (loading || !sessionRestored) {
-      return; 
+      return;
     }
 
     if (!productCode) {
@@ -43,13 +51,13 @@ const ProductRedirector: React.FC = () => {
       return;
     }
 
-    // 1. Find if this product is assigned to the current user
-    let product = activeContext?.products?.find((p: any) => p.code === productCode);
+    let product: ProductConfig | undefined = activeContext?.products?.find(
+      (p: ProductConfig) => p.code === productCode
+    );
 
-    // Fallback: search in all workspaces if not found in activeContext
     if (!product) {
-      const workspace = workspaces?.find((w: any) => w.tenantId === tenantId);
-      product = workspace?.products?.find((p: any) => p.code === productCode);
+      const workspace = workspaces?.find((w: { tenantId: string; products?: ProductConfig[] }) => w.tenantId === tenantId);
+      product = workspace?.products?.find((p: ProductConfig) => p.code === productCode);
     }
 
     if (!product) {
@@ -57,38 +65,66 @@ const ProductRedirector: React.FC = () => {
       return;
     }
 
-    // 2. Read the configuration straight from Redux (populated by MongoDB)
-    const url = product.url;
+    const configuredUrl = product.url || "";
 
-    if (!url) {
+    if (!configuredUrl) {
       setError(`Product '${productCode}' is not configured with a destination URL in the platform database.`);
       return;
     }
 
     const performLaunch = async () => {
       const returnUrl = `${window.location.origin}/app/${tenantId}/dashboard`;
-      
+
       try {
-        const response = await authService.generateLaunchToken(returnUrl);
-        if (response.data && response.data.token) {
-          const finalLaunchUrl = buildSsoLaunchUrl(url, response.data.token, returnUrl);
-          window.location.replace(finalLaunchUrl);
-        } else {
-          setError("Received an invalid launch response from the server.");
+        const response = await authService.generateLaunchToken(returnUrl, product.code);
+        const data = response.data || {};
+        const effectiveLaunchMode = data.launchMode || product.launchMode || "sso";
+        const effectiveLaunchType = data.launchType || product.launchType || "redirect";
+
+        let targetUrl: string | null = null;
+
+        if (effectiveLaunchMode === "direct_tenant" || effectiveLaunchMode === "direct") {
+          targetUrl = data.launchUrl || null;
+        } else if (data.launchUrl) {
+          targetUrl = data.launchUrl;
+        } else if (data.token) {
+          targetUrl = buildSsoLaunchUrl(configuredUrl, data.token, returnUrl);
         }
-      } catch (err: any) {
-        const errData = err.response?.data;
-        if (err.response?.status === 403 || errData?.code === "SUBSCRIPTION_EXPIRED") {
+
+        if (!targetUrl || !isSafeHttpUrl(targetUrl)) {
+          setError("Received an invalid launch URL from the server.");
+          return;
+        }
+
+        if (effectiveLaunchType === "new_tab") {
+          window.open(targetUrl, "_blank", "noopener,noreferrer");
+          navigate(`/app/${tenantId}/dashboard`, { replace: true });
+          return;
+        }
+
+        window.location.replace(targetUrl);
+      } catch (err: unknown) {
+        const axiosErr = err as { response?: { status?: number; data?: { code?: string; error?: string; message?: string } } };
+        const errData = axiosErr.response?.data;
+        if (axiosErr.response?.status === 403 || errData?.code === "SUBSCRIPTION_EXPIRED") {
           setIsSubscriptionExpired(true);
-          setError(errData?.error || errData?.message || "Your workspace trial has expired. Please upgrade your plan in Billing to continue accessing applications.");
+          setError(
+            errData?.error ||
+              errData?.message ||
+              "Your workspace trial has expired. Please upgrade your plan in Billing to continue accessing applications."
+          );
         } else {
-          setError(errData?.error || errData?.message || "Failed to securely negotiate SSO launch token with the server.");
+          setError(
+            errData?.error ||
+              errData?.message ||
+              "Failed to securely launch the application."
+          );
         }
       }
     };
 
     performLaunch();
-  }, [tenantId, productCode, activeContext, workspaces, loading, sessionRestored]);
+  }, [tenantId, productCode, activeContext, workspaces, loading, sessionRestored, navigate]);
 
   if (error) {
     return (

@@ -1,6 +1,6 @@
 type QueryArgs = {
   url: string;
-  method?: "GET" | "POST" | "PUT" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   data?: any;
   params?: any;
 };
@@ -29,6 +29,15 @@ export const put =
   (data?: any): QueryArgs => ({
     url,
     method: "PUT",
+    data,
+  });
+
+// ✅ PATCH helper
+export const patch =
+  (url: string) =>
+  (data?: any): QueryArgs => ({
+    url,
+    method: "PATCH",
     data,
   });
 

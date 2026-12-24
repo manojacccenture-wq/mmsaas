@@ -12,12 +12,15 @@ import {
 } from "@/features/tenantManagement/schema/createTenant.schema";
 
 import { useCreateTenantMutation } from "../api/tenantApi";
+import { useGetProductsQuery } from "@/features/products/api/productApi";
 import PasswordStrengthInput from "@/shared/components/UI/PasswordStrengthInput/PasswordStrengthInput";
 
 
 const CreateTenant = () => {
   const navigate = useNavigate();
   const [createTenant, { isLoading }] = useCreateTenantMutation();
+  const { data: productsRes, isLoading: productsLoading } = useGetProductsQuery();
+  const availableProducts = productsRes?.data ?? [];
 
   const {
     register,
@@ -98,33 +101,50 @@ const CreateTenant = () => {
           )}
         />
 
-        {/* Assigned Products */}
+        {/* Assigned Products (loaded dynamically from MongoDB) */}
         <div className="flex flex-col gap-2 mt-2">
           <label className="text-sm font-semibold text-gray-700">Assign Products</label>
           <Controller
             name="products"
             control={control}
-            defaultValue={["ANAS_KITCHEN"]}
+            defaultValue={[]}
             render={({ field }) => (
               <div className="flex flex-col gap-3">
-                <label className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                  <input
-                    type="checkbox"
-                    className="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500"
-                    checked={field.value?.includes("ANAS_KITCHEN")}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        field.onChange([...(field.value || []), "ANAS_KITCHEN"]);
-                      } else {
-                        field.onChange((field.value || []).filter((v: string) => v !== "ANAS_KITCHEN"));
-                      }
-                    }}
-                  />
-                  <div>
-                    <p className="font-semibold text-gray-800">Anas Kitchen App</p>
-                    <p className="text-xs text-gray-500">Core restaurant management application</p>
-                  </div>
-                </label>
+                {productsLoading && (
+                  <p className="text-xs text-gray-500">Loading available products...</p>
+                )}
+                {!productsLoading && availableProducts.length === 0 && (
+                  <p className="text-xs text-gray-500">No active products available.</p>
+                )}
+                {availableProducts.map((product) => {
+                  const selected = field.value || [];
+                  const isChecked = selected.includes(product.code);
+                  return (
+                    <label
+                      key={product.code}
+                      className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
+                    >
+                      <input
+                        type="checkbox"
+                        className="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500"
+                        checked={isChecked}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            field.onChange([...selected, product.code]);
+                          } else {
+                            field.onChange(selected.filter((v: string) => v !== product.code));
+                          }
+                        }}
+                      />
+                      <div>
+                        <p className="font-semibold text-gray-800">{product.name}</p>
+                        <p className="text-xs text-gray-500">
+                          {product.description || "External application"}
+                        </p>
+                      </div>
+                    </label>
+                  );
+                })}
                 {errors.products && <p className="text-xs text-red-500">{errors.products.message}</p>}
               </div>
             )}

@@ -7,6 +7,7 @@ interface ProductLauncherGridProps {
     code: string;
     name: string;
     description?: string;
+    launchType?: "redirect" | "iframe" | "new_tab";
   }>;
   isExpired?: boolean;
 }

@@ -1,5 +1,14 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { loginAsync, registerAsync, verifyMfaAsync, logoutAsync, requestPasswordResetAsync, resetPasswordAsync, restoreSessionAsync } from '@/features/auth/authThunk';
+import type { ProductConfig } from '@/features/superadmin/types/product.types';
+
+interface ActiveContext {
+  tenantId: string | null;
+  businessRole?: { _id?: string; name?: string; capabilities?: string[] } | null;
+  permissions?: string[];
+  products?: ProductConfig[];
+  isSuperAdmin?: boolean;
+}
 
 interface TempCredentials {
   email: string;
@@ -21,7 +30,7 @@ interface AuthState {
   activeTenantId: string | null;
   activeProductId: string | null;
   activeRole: string | null;
-  activeContext: any | null;
+  activeContext: ActiveContext | null;
   sessionRestored: boolean;
   mfaEnabled: boolean;
   backupCodeCount: number;

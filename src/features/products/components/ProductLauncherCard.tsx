@@ -7,6 +7,7 @@ interface ProductLauncherCardProps {
     code: string;
     name: string;
     description?: string;
+    launchType?: "redirect" | "iframe" | "new_tab";
   };
   isExpired?: boolean;
   onLaunch: (code: string) => void;
@@ -66,6 +67,11 @@ const ProductLauncherCard: React.FC<ProductLauncherCardProps> = ({ product, isEx
       ) : (
         <button
           onClick={() => onLaunch(product.code)}
+          aria-label={
+            product.launchType === "new_tab"
+              ? `Launch ${product.name} in a new tab`
+              : `Launch ${product.name}`
+          }
           className="mt-6 w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors flex justify-center items-center gap-2"
         >
           Launch Application

@@ -43,6 +43,11 @@ export const superAdminConfig = {
       path: "/plans",
     },
     {
+      id: "products",
+      label: "Products",
+      path: "/products",
+    },
+    {
       id: "logout",
       label: "Logout",
       path: `/logout`,
@@ -64,6 +69,7 @@ export const superAdminConfig = {
     "/tenants": "Tenant List",
     "/tenants/create": "Create Tenant",
     "/demo-requests": "Demo Requests",
+    "/products": "Products",
     "/tenants/:tenantId": "Tenant Overview",
     "/tenants/:tenantId/users": "Tenant Users",
     "/tenants/:tenantId/roles": "Tenant Roles",

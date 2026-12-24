@@ -10,8 +10,9 @@ import Select from "@/shared/components/UI/Select/Select";
 import Button from "@/shared/components/UI/Button/Button";
 import { createUserSchema, updateUserSchema, type CreateUserFormData, type UpdateUserFormData } from "../schema/users.schema";
 import { useGetBusinessRolesQuery } from "@/features/businessRoles/api/businessRoleApi";
-import { useGetFoodErpRolesQuery } from "../api/tenantApi";
+import ProductAssignmentRow from "./ProductAssignmentRow";
 import type { TenantUserUI } from "../api/tenant.types";
+import type { ProductConfig } from "@/features/superadmin/types/product.types";
 
 interface UserFormModalProps {
   isOpen: boolean;
@@ -35,7 +36,7 @@ const UserFormModal = ({
 
   const routeParams = useParams<{ tenantId?: string }>();
   const activeContext = useSelector((state: RootState) => state.auth.activeContext);
-  const effectiveTenantId = tenantId || routeParams.tenantId || activeContext?.tenantId;
+  const effectiveTenantId = tenantId || routeParams.tenantId || activeContext?.tenantId || undefined;
   const availableProducts = activeContext?.products || [];
 
   // Declarative business roles fetching via RTK Query with tenant context
@@ -153,47 +154,24 @@ const UserFormModal = ({
           <div className="flex flex-col gap-2">
             <label className="text-sm font-medium text-gray-700">Assign Applications (Optional)</label>
             <div className="flex flex-col gap-2 p-3 border border-gray-200 rounded-md bg-gray-50">
-              {availableProducts.map((product: any) => {
-                const isSelected = watchProductIds?.includes(product._id || product.code);
-                const isFoodErp = product.name?.toLowerCase().includes("anas") || product.code === "ANAS_KITCHEN" || product.code === "FOOD_ERP";
-                
-                // Fetch FoodERP roles only if Anas Kitchen is selected
-                const { data: foodErpRoles, isLoading: isLoadingRoles, isError } = useGetFoodErpRolesQuery(undefined, {
-                  skip: !(isSelected && isFoodErp),
-                });
-
-                const dynamicRoleOptions = useMemo(() => {
-                  if (!foodErpRoles) return [];
-                  return foodErpRoles.map(role => ({ value: role, label: role }));
-                }, [foodErpRoles]);
+              {availableProducts.map((product: ProductConfig) => {
+                const productKey = product._id || product.code;
+                const isSelected = Boolean(watchProductIds?.includes(productKey));
 
                 return (
-                  <div key={product.code} className="flex flex-col gap-2">
-                    <label className="flex items-center gap-3 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        value={product._id || product.code}
-                        {...register("productIds")}
-                        className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
-                      />
-                      <span className="text-sm text-gray-800">{product.name}</span>
-                    </label>
-                    {isSelected && isFoodErp && (
-                      <div className="ml-7">
-                        <Select
-                          label=""
-                          placeholder={isLoadingRoles ? "Loading FoodERP roles..." : isError ? "Failed to load roles" : (dynamicRoleOptions.length === 0 ? "No roles available" : "Select FoodERP Role")}
-                          options={dynamicRoleOptions}
-                          value={appRoleSelections[product._id || product.code] || ""}
-                          onChange={(e) => setAppRoleSelections(prev => ({
-                            ...prev,
-                            [product._id || product.code]: e.target.value
-                          }))}
-                          disabled={isLoadingRoles || isError || dynamicRoleOptions.length === 0}
-                        />
-                      </div>
-                    )}
-                  </div>
+                  <ProductAssignmentRow
+                    key={product.code}
+                    product={product}
+                    isSelected={isSelected}
+                    selectedAppRole={appRoleSelections[productKey] || ""}
+                    onAppRoleChange={(key, role) =>
+                      setAppRoleSelections((prev) => ({
+                        ...prev,
+                        [key]: role,
+                      }))
+                    }
+                    registerProps={register("productIds")}
+                  />
                 );
               })}
             </div>

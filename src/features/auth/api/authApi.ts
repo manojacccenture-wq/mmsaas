@@ -123,9 +123,10 @@ const authService = {
     return apiClient.get(API_ENDPOINTS.MENU);
   },
 
-  generateLaunchToken: (returnUrl?: string) => {
+  generateLaunchToken: (returnUrl?: string, productCode?: string) => {
     return apiClient.get(API_ENDPOINTS.LAUNCH_TOKEN, {
-      params: { returnUrl: returnUrl || "" }
+      params: { returnUrl: returnUrl || "" },
+      ...(productCode ? { headers: { "x-product-id": productCode } } : {}),
     });
   },
 

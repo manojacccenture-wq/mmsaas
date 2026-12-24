@@ -16,6 +16,7 @@ import PlanDetailLayout from "@/features/superadmin/pages/PlanDetail/PlanDetailL
 import PlanOverview from "@/features/superadmin/pages/PlanDetail/PlanOverview";
 import PlanSubscriptions from "@/features/superadmin/pages/PlanDetail/PlanSubscriptions";
 import PlanSettings from "@/features/superadmin/pages/PlanDetail/PlanSettings";
+import Products from "@/features/superadmin/pages/Products";
 import Dashboard from "@/features/Dashboard/pages/Dashboard";
 
 const SuperAdminRoutes = () => {
@@ -58,6 +59,8 @@ const SuperAdminRoutes = () => {
             <Route path="settings" element={<PlanSettings />} />
           </Route>
         </Route>
+
+        <Route path="/products" element={<Products />} />
 
         <Route path="/logout" element={<Logout />} />
       </Route>

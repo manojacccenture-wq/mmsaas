@@ -44,7 +44,7 @@ apiClient.interceptors.request.use((config) => {
       config.headers["x-tenant-id"] = tenantId;
     }
     
-    if (productId) {
+    if (productId && !config.headers["x-product-id"]) {
       config.headers["x-product-id"] = productId;
     }
 

@@ -7,8 +7,8 @@ import logOut from "@/assets/Images/Icons/SideBar/logOut.png"
 export const SIDEBAR_ICONS = {
   dashboard: overView,
   toilets: roleBasedAccess,
-    tenants: roleBasedAccess,
-
+  tenants: roleBasedAccess,
+  products: roleBasedAccess,
   users: userManagement,
 
   logout: logOut,
